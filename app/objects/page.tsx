@@ -8,7 +8,8 @@ const objectIndex = [
   { label: "02", href: "#unit-02" },
   { label: "03", href: "#unit-03" },
   { label: "04", href: "#unit-04" },
-  { label: "05", href: "#unit-05" }
+  { label: "05", href: "#unit-05" },
+  { label: "06", href: "#unit-06" }
 ];
 
 const selectedWorksGallery = [
@@ -283,9 +284,35 @@ export default function ObjectsPage() {
         </div>
       </section>
 
-      <section id="unit-05" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-8 sm:px-5 md:px-8 md:py-18">
+      <section id="unit-05" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-8 sm:px-5 md:px-8 md:py-14">
+        <div className="mb-5 flex items-center justify-between gap-3 border-t border-ink/15 pt-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">05 / Cheese Tissue Box</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite">UNIT 05</p>
+        </div>
+
+        <div className="grid gap-6 sm:gap-8 md:grid-cols-[0.85fr_1.15fr] md:gap-6">
+          <div className="pt-2">
+            <div className="flex flex-col gap-1 md:gap-2">
+              <h2 className="text-[2.1rem] leading-none tracking-[-0.05em] sm:text-4xl md:text-5xl lg:text-[64px]">奶酪抽弹簧纸盒</h2>
+              <p className="text-[14px] leading-none tracking-[-0.02em] text-ink/70 sm:text-base md:text-xl">Cheese Tissue Box</p>
+            </div>
+            <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-warm sm:mt-6">Cement Plaster / 水泥石膏</p>
+          </div>
+
+          <div className="border border-ink/10 bg-bone/20 p-5 sm:p-6 md:p-8">
+            <p className="text-[14px] leading-7 text-graphite sm:text-[15px] sm:leading-8 md:text-[17px]">
+              大小错落的圆角凹窝散布在水泥石膏外壳上，像一块切开的奶酪。盒内的双弹簧托盘会随着纸量减少逐步抬高纸叠，减少纸张掉回盒底、需要伸手去够的情况。
+            </p>
+            <p className="mt-4 text-[14px] leading-7 text-graphite sm:text-[15px] sm:leading-8 md:text-[17px]">
+              换纸时直接提起外壳，把新纸叠放上托盘，再将外壳罩回底座。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="unit-06" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-8 sm:px-5 md:px-8 md:py-18">
         <div className="mb-5 border-t border-ink/15 pt-5 sm:mb-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">05 / Light & Shadow</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">06 / Light & Shadow</p>
         </div>
 
         <div className="grid gap-6 sm:gap-8 md:grid-cols-[1.1fr_0.9fr] md:gap-10">
@@ -301,7 +328,7 @@ export default function ObjectsPage() {
           </div>
 
           <div className="border border-ink/10 bg-bone/20 p-5 sm:p-6 md:p-8">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite">UNIT 05 / OBJECT STUDY</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite">UNIT 06 / OBJECT STUDY</p>
             <p className="mt-4 text-[1.5rem] leading-tight tracking-[-0.04em] text-ink sm:text-2xl md:text-3xl">
               专业拉花级 · 流体分析拿铁杯
             </p>
@@ -321,7 +348,7 @@ export default function ObjectsPage() {
       <RevealOnView className="mx-auto max-w-[1200px] px-4 pb-8 pt-8 sm:px-5 md:px-8 md:pb-12 md:pt-14">
         <div className="mb-5 flex items-end justify-between gap-4 border-t border-ink/15 pt-6 sm:mb-6">
           <div className="flex flex-col gap-1 md:gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">06 / Selected Works Gallery</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">07 / Selected Works Gallery</p>
             <h2 className="text-[2rem] leading-none tracking-[-0.05em] sm:text-3xl md:text-5xl lg:text-[60px]">作品图集</h2>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite">Selected Works</p>
@@ -331,7 +358,7 @@ export default function ObjectsPage() {
 
       <section id="design-approach" className="mx-auto max-w-[1200px] px-4 py-12 sm:px-5 md:px-8 md:py-24">
         <div className="border-t border-ink/15 pt-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">07 / Design Approach</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">08 / Design Approach</p>
           <div className="mt-6 flex flex-col gap-1 md:gap-2">
             <h2 className="text-[2rem] leading-none tracking-[-0.05em] sm:text-3xl md:text-5xl lg:text-[60px]">形式源于研究，而非装饰。</h2>
             <p className="text-[14px] leading-none tracking-[-0.02em] text-ink/70 sm:text-base md:text-xl">Design Approach</p>
