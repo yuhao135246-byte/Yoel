@@ -1,4 +1,4 @@
-export type ProductCategory = "COFFEE" | "POUR_OVER" | "SANDWICH" | "OBJECT" | "RESEARCH";
+export type ProductCategory = "COFFEE" | "POUR_OVER" | "SANDWICH" | "FOOD" | "OBJECT" | "RESEARCH";
 
 export type ProductInventoryItem = {
   slug: string;

@@ -34,7 +34,7 @@ const EMPTY_FORM = {
 type ProductRecord = {
   slug: string;
   name: string;
-  category: "COFFEE" | "POUR_OVER" | "SANDWICH" | "OBJECT" | "RESEARCH";
+  category: "COFFEE" | "POUR_OVER" | "SANDWICH" | "FOOD" | "OBJECT" | "RESEARCH";
   layer?: string | null;
   subtitle?: string | null;
   price: number;
@@ -206,7 +206,7 @@ export default function ProductsPage() {
         throw new Error("价格必须是大于等于 0 的数字");
       }
 
-      if (!['COFFEE', 'POUR_OVER', 'SANDWICH', 'OBJECT', 'RESEARCH'].includes(payload.category)) {
+      if (!['COFFEE', 'POUR_OVER', 'SANDWICH', 'FOOD', 'OBJECT', 'RESEARCH'].includes(payload.category)) {
         throw new Error("category 不合法");
       }
 
@@ -340,6 +340,7 @@ export default function ProductsPage() {
                     <option value="COFFEE">COFFEE</option>
                     <option value="POUR_OVER">POUR_OVER / 手冲咖啡</option>
                     <option value="SANDWICH">SANDWICH</option>
+                    <option value="FOOD">食品</option>
                     <option value="OBJECT">OBJECT</option>
                     <option value="RESEARCH">RESEARCH</option>
                   </select>
@@ -540,8 +541,22 @@ export default function ProductsPage() {
               )}
 
               <div className="grid gap-2 text-xs uppercase tracking-[0.12em] text-graphite">
-                <p>状态：{form.is_active ? "在售" : "已下架"}</p>
-                <p>运营可售：{form.is_available ? "是" : "否"}</p>
+                <p>状态：{form.is_active ? "已展示" : "已下架"}</p>
+                {form.category === "FOOD" ? (
+                  <>
+                    <label className="grid gap-1">
+                      对外状态
+                      <input value={form.availability}
+                        onChange={(event) => setForm((prev) => ({ ...prev, availability: event.target.value }))}
+                        className="h-10 border border-ink/20 bg-paper px-3 text-base" />
+                    </label>
+                    <label className="flex items-center gap-2 py-2">
+                      <input type="checkbox" checked={form.is_available}
+                        onChange={(event) => setForm((prev) => ({ ...prev, is_available: event.target.checked }))} />
+                      允许购买（需设置售价）
+                    </label>
+                  </>
+                ) : <p>运营可售：{form.is_available ? "是" : "否"}</p>}
               </div>
 
               <button
@@ -597,11 +612,11 @@ export default function ProductsPage() {
                   <h2 className="text-2xl">{product.name}</h2>
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-warm">{product.category}</span>
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-graphite">
-                    {product.is_active === false ? "已下架" : "在售"}
+                    {product.is_active === false ? "已下架" : product.category === "FOOD" ? product.availability : "在售"}
                   </span>
                 </div>
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-graphite">slug: {product.slug}</p>
-                <p className="text-sm text-graphite">价格：{product.currency ?? "¥"}{product.price}</p>
+                <p className="text-sm text-graphite">价格：{product.category === "FOOD" && product.price <= 0 ? "未设置" : `${product.currency ?? "¥"}${product.price}`}</p>
                 <p className="text-sm text-graphite">排序：{product.sort_order ?? 0}</p>
                 <p className="text-sm text-graphite">初始库存：{product.initial_stock ?? 0}</p>
               </div>

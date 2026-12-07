@@ -34,10 +34,6 @@ export const INVENTORY_DEFAULT_STOCK: Record<string, number> = {
 
 const INVENTORY_ROLLOVER_HOUR = 12;
 
-function isTrackedInventoryProduct(category: string) {
-  return category === "COFFEE" || category === "POUR_OVER" || category === "SANDWICH" || category === "OBJECT";
-}
-
 function getDefaultStockForProduct(productId: string) {
   return INVENTORY_DEFAULT_STOCK[productId] ?? 10;
 }
@@ -72,9 +68,7 @@ async function buildInventorySummaries(rows: InventoryRowShape[]) {
     ])
   );
 
-  return catalogProducts
-    .filter((product) => isTrackedInventoryProduct(product.category))
-    .map((product) => {
+  return catalogProducts.map((product) => {
       const record = inventoryMap.get(product.slug);
       const totalStock = record?.totalStock ?? getDefaultStockForProduct(product.slug) ?? (Number(product.initial_stock ?? 0) || 10);
       const soldQuantity = record?.soldQuantity ?? 0;
@@ -91,7 +85,7 @@ async function buildInventorySummaries(rows: InventoryRowShape[]) {
 }
 
 async function ensureInventoryForDate(supabase: SupabaseClient, deliveryDate: string) {
-  const trackedProducts = (await getCatalogProductsForInventory()).filter((product) => isTrackedInventoryProduct(product.category));
+  const trackedProducts = await getCatalogProductsForInventory();
   const rows = trackedProducts.map((product) => {
     const totalStock = getDefaultStockForProduct(product.slug);
     return {

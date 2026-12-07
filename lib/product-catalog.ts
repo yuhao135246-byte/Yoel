@@ -161,7 +161,7 @@ export async function getActiveCatalogProducts(): Promise<Product[]> {
     .filter((product) => product.is_active !== false)
     .map((product) => ({
       ...product,
-      available: product.is_available !== false,
+      available: product.is_available !== false && (product.category !== "FOOD" || product.price > 0),
       details: product.details ?? [],
       tags: product.tags ?? [],
       inventoryItems: product.inventoryItems ?? [],
@@ -176,7 +176,12 @@ export async function getCatalogProductBySlug(slug: string): Promise<CatalogProd
 
 export async function getCatalogProductsForInventory(): Promise<CatalogProduct[]> {
   const catalog = await getCatalogProducts();
-  return catalog.filter((product) => product.category === "COFFEE" || product.category === "POUR_OVER" || product.category === "SANDWICH" || product.category === "OBJECT");
+  return catalog.filter((product) =>
+    product.category === "COFFEE" || product.category === "POUR_OVER" || product.category === "SANDWICH" ||
+    product.category === "OBJECT" || (
+      product.category === "FOOD" && product.is_active !== false && product.is_available !== false && product.price > 0
+    )
+  );
 }
 
 export async function getProductCatalogCount(): Promise<number> {

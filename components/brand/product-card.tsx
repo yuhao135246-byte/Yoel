@@ -12,6 +12,9 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, priority = false, remainingStock }: ProductCardProps) {
+  const isFood = product.category === "FOOD";
+  const comingSoon = isFood && product.available === false && product.availability === "即将推出";
+  const title = isFood && product.layer ? `${product.layer} — ${product.name}` : product.name;
   const currency = product.currency ?? "RMB";
   const priceLabel = /^[¥$€£]$/.test(currency) ? `${currency}${product.price}` : `${currency} ${product.price}`;
   const stockLabel =
@@ -81,34 +84,44 @@ export function ProductCard({ product, priority = false, remainingStock }: Produ
 
   return (
     <article className="grid gap-4 border-t border-ink/15 pt-4 md:gap-5 md:pt-5">
-      <Link href={product.category === "OBJECT" ? "/objects" : "/coffee"} className="block overflow-hidden bg-bone">
-        <Image
-          src={selectedImage}
-          alt={product.name}
-          width={1200}
-          height={900}
-          priority={priority}
-          className="aspect-[16/10] w-full object-cover md:aspect-[4/3]"
-        />
-      </Link>
+      {comingSoon ? (
+        <figure>
+          <Image src={selectedImage} alt={title} width={1508} height={1043} unoptimized
+            className="block h-auto w-full" />
+          <figcaption className="mt-2 text-xs text-graphite">设计效果图</figcaption>
+        </figure>
+      ) : (
+        <Link href={product.category === "OBJECT" ? "/objects" : "/coffee"} className="block overflow-hidden bg-bone">
+          <Image
+            src={selectedImage}
+            alt={product.name}
+            width={1200}
+            height={900}
+            priority={priority}
+            className="aspect-[16/10] w-full object-cover md:aspect-[4/3]"
+          />
+        </Link>
+      )}
       <div className="grid gap-2 md:gap-3">
         <div className="flex items-start justify-between gap-3 md:gap-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-warm">{product.layer}</p>
-            <h3 className="mt-1 text-2xl md:mt-2">{product.name}</h3>
+            {!isFood ? <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-warm">{product.layer}</p> : null}
+            <h3 className="mt-1 text-2xl md:mt-2">{title}</h3>
             {typeof product.score === "number" ? <p className="mt-1 text-sm text-graphite">{product.score} 分</p> : null}
             {product.subtitle ? <p className="mt-1 text-sm text-graphite">{product.subtitle}</p> : null}
           </div>
-          <p className="font-mono text-sm">{priceLabel}</p>
+          {comingSoon ? (
+            <span className="shrink-0 bg-[#f9cd35] px-2 py-1 text-xs text-ink">即将推出</span>
+          ) : !isFood || product.price > 0 ? <p className="font-mono text-sm">{priceLabel}</p> : null}
         </div>
-        <p className="text-base leading-6 text-graphite">{product.description}</p>
-        <div className="grid gap-0.5 text-sm text-graphite">
+        <p className={isFood ? "whitespace-pre-line text-base leading-7 text-graphite" : "text-base leading-6 text-graphite"}>{product.description}</p>
+        <div className={isFood ? "grid gap-2 text-sm text-graphite" : "grid gap-0.5 text-sm text-graphite"}>
           {visibleDetails.map((detail) => (
-            <p key={detail}>• {detail}</p>
+            <p key={detail}>{isFood ? detail : `• ${detail}`}</p>
           ))}
         </div>
-        <p className="text-xs uppercase tracking-[0.18em] text-graphite">{product.availability}</p>
-        {stockLabel ? <p className="font-mono text-xs uppercase tracking-[0.16em] text-warm">{stockLabel}</p> : null}
+        {!comingSoon ? <p className="text-xs uppercase tracking-[0.18em] text-graphite">{product.availability}</p> : null}
+        {!comingSoon && stockLabel ? <p className="font-mono text-xs uppercase tracking-[0.16em] text-warm">{stockLabel}</p> : null}
       </div>
     </article>
   );
