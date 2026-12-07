@@ -112,8 +112,7 @@ export default async function CoffeePage() {
         ))}
       </section>
       {food.length > 0 ? (
-        <section aria-labelledby="food-heading" className="mx-auto max-w-7xl px-4 pb-10 md:px-8 md:pb-14">
-          <h2 id="food-heading" className="mb-4 text-3xl md:mb-6 md:text-4xl">食品</h2>
+        <section aria-label="食品" className="mx-auto max-w-7xl px-4 pb-10 md:px-8 md:pb-14">
           <div className="grid gap-6 md:grid-cols-2">
             {food.map((product) => (
               <div key={product.slug} className="grid gap-5">
