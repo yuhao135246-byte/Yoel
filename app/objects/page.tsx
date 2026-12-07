@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { RevealOnView } from "@/components/brand/reveal-on-view";
 import { UnitGallerySlideshow } from "@/components/brand/unit-gallery-slideshow";
+import { getCatalogProductBySlug } from "@/lib/product-catalog";
+
+export const dynamic = "force-dynamic";
 
 const objectIndex = [
   { label: "01", href: "#unit-01" },
@@ -111,7 +114,11 @@ const selectedWorksGallery = [
   }
 ];
 
-export default function ObjectsPage() {
+export default async function ObjectsPage() {
+  const cookie = await getCatalogProductBySlug("unit-07-floral-cookie").catch(() => null);
+  const unit07 = cookie?.is_active && cookie.category === "FOOD" ? cookie : null;
+  const visibleIndex = unit07 ? [...objectIndex, { label: "07", href: "#unit-07" }] : objectIndex;
+
   return (
     <main className="overflow-x-hidden bg-paper pb-[max(1rem,env(safe-area-inset-bottom))] text-ink">
       <header className="mx-auto max-w-[1200px] px-4 pb-10 pt-12 sm:px-5 md:px-8 md:pb-20 md:pt-20">
@@ -138,7 +145,7 @@ export default function ObjectsPage() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-ink/15 pt-5 sm:gap-4">
-          {objectIndex.map((entry) => (
+          {visibleIndex.map((entry) => (
             <Link
               key={entry.href}
               href={entry.href}
@@ -345,10 +352,36 @@ export default function ObjectsPage() {
         </div>
       </section>
 
+      {unit07 ? (
+        <section id="unit-07" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-8 sm:px-5 md:px-8 md:py-14">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-5">
+            <p className="font-mono text-xs text-warm">07 / 食品设计</p>
+            <p className="bg-[#f9cd35] px-2 py-1 text-xs text-ink">{unit07.availability}</p>
+          </div>
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-10">
+            {unit07.image ? (
+              <figure>
+                <Image src={unit07.image} alt={`${unit07.layer} — ${unit07.name}`}
+                  width={1508} height={1043} unoptimized className="block h-auto w-full" />
+                <figcaption className="mt-2 text-xs text-graphite">设计效果图</figcaption>
+              </figure>
+            ) : null}
+            <div>
+              <h2 className="text-3xl leading-tight sm:text-4xl md:text-5xl">{unit07.layer} — {unit07.name}</h2>
+              {unit07.subtitle ? <p className="mt-3 text-base text-graphite">{unit07.subtitle}</p> : null}
+              <p className="mt-6 whitespace-pre-line text-sm leading-7 text-graphite md:text-base">{unit07.description}</p>
+              <ul className="mt-5 space-y-2 text-sm leading-7 text-graphite md:text-base">
+                {unit07.details.map((detail) => <li key={detail}>{detail}</li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <RevealOnView className="mx-auto max-w-[1200px] px-4 pb-8 pt-8 sm:px-5 md:px-8 md:pb-12 md:pt-14">
         <div className="mb-5 flex items-end justify-between gap-4 border-t border-ink/15 pt-6 sm:mb-6">
           <div className="flex flex-col gap-1 md:gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">07 / Selected Works Gallery</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">{unit07 ? "08" : "07"} / Selected Works Gallery</p>
             <h2 className="text-[2rem] leading-none tracking-[-0.05em] sm:text-3xl md:text-5xl lg:text-[60px]">作品图集</h2>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite">Selected Works</p>
@@ -358,7 +391,7 @@ export default function ObjectsPage() {
 
       <section id="design-approach" className="mx-auto max-w-[1200px] px-4 py-12 sm:px-5 md:px-8 md:py-24">
         <div className="border-t border-ink/15 pt-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">08 / Design Approach</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-warm">{unit07 ? "09" : "08"} / Design Approach</p>
           <div className="mt-6 flex flex-col gap-1 md:gap-2">
             <h2 className="text-[2rem] leading-none tracking-[-0.05em] sm:text-3xl md:text-5xl lg:text-[60px]">形式源于研究，而非装饰。</h2>
             <p className="text-[14px] leading-none tracking-[-0.02em] text-ink/70 sm:text-base md:text-xl">Design Approach</p>
