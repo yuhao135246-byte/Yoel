@@ -3,6 +3,7 @@ import "./globals.css";
 import { Footer } from "@/components/brand/footer";
 import { FloatingCartButton } from "@/components/brand/floating-cart-button";
 import { Header } from "@/components/brand/header";
+import { SiteIntro } from "@/components/brand/site-intro";
 
 export const metadata: Metadata = {
   title: "CADENCE | 冷萃研究与菜单",
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh">
       <body>
+        <SiteIntro />
         <Header />
         {children}
         <Footer />
