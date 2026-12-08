@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/brand/add-to-cart-button";
 import { OrderPanel } from "@/components/brand/order-panel";
@@ -82,26 +83,41 @@ export default async function HomePage() {
 
   return (
     <main className="bg-paper text-ink">
-      <section className="mx-auto grid min-h-[64vh] max-w-7xl content-between px-4 py-8 md:px-8 md:py-16">
-        <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-10">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-warm">冷萃研究 / 菜单</p>
-            <h1 className="mt-4 max-w-5xl text-6xl leading-none md:mt-8 md:text-8xl">
-              每周冷萃与季节饮品
-            </h1>
+      <section className="relative isolate grid min-h-[65svh] content-end overflow-hidden bg-ink text-paper">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet="/assets/Cover-poster.webp" />
+          <Image
+            src="/assets/Cover.gif"
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            fetchPriority="high"
+            className="object-cover object-center md:object-[center_46%]"
+          />
+        </picture>
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+        <div className="relative mx-auto w-full max-w-7xl px-4 pb-8 pt-32 md:px-8 md:pb-14">
+          <div className="grid gap-6 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-10">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-paper/80">冷萃研究 / 菜单</p>
+              <h1 className="mt-4 max-w-5xl text-4xl leading-tight md:mt-8 md:text-7xl">
+                每周冷萃与季节饮品
+              </h1>
+            </div>
+            <p className="max-w-md text-base leading-7 text-paper/90">
+              以冷萃为核心，记录不同产地、处理法与发酵实验带来的风味变化。
+            </p>
           </div>
-          <p className="max-w-md text-base leading-7 text-graphite">
-            以冷萃为核心，记录不同产地、处理法与发酵实验带来的风味变化。
-          </p>
-        </div>
-        <div className="mt-8 grid gap-3 border-t border-ink/15 pt-4 md:mt-14 md:grid-cols-4 md:gap-4 md:pt-5">
-          {["冷萃系列", "季节饮品", "UNIT 系列", "研究日志"].map(
-            (item) => (
-              <p key={item} className="font-mono text-xs uppercase tracking-[0.16em] text-graphite">
-                {item}
-              </p>
-            )
-          )}
+          <div className="mt-8 grid grid-cols-2 gap-3 border-t border-paper/30 pt-4 md:mt-14 md:grid-cols-4 md:gap-4 md:pt-5">
+            {["冷萃系列", "季节饮品", "UNIT 系列", "研究日志"].map(
+              (item) => (
+                <p key={item} className="font-mono text-xs uppercase tracking-[0.16em] text-paper/90">
+                  {item}
+                </p>
+              )
+            )}
+          </div>
         </div>
       </section>
       <section className="border-y border-ink/10 bg-ink px-4 py-8 text-paper md:px-8 md:py-12">
