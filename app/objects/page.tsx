@@ -117,7 +117,7 @@ const selectedWorksGallery = [
 export default async function ObjectsPage() {
   const cookie = await getCatalogProductBySlug("unit-07-floral-cookie").catch(() => null);
   const unit07 = cookie?.is_active && cookie.category === "FOOD" ? cookie : null;
-  const visibleIndex = unit07 ? [{ label: "07", href: "#unit-07" }, ...objectIndex] : objectIndex;
+  const visibleIndex = unit07 ? [...objectIndex, { label: "07", href: "#unit-07" }] : objectIndex;
 
   return (
     <main className="overflow-x-hidden bg-paper pb-[max(1rem,env(safe-area-inset-bottom))] text-ink">
@@ -156,32 +156,6 @@ export default async function ObjectsPage() {
           ))}
         </div>
       </header>
-
-      {unit07 ? (
-        <section id="unit-07" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-8 sm:px-5 md:px-8 md:py-14">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-5">
-            <p className="font-mono text-xs text-warm">07 / 食品设计</p>
-            <p className="bg-[#f9cd35] px-2 py-1 text-xs text-ink">{unit07.availability}</p>
-          </div>
-          <div className="grid gap-6 sm:gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-10">
-            {unit07.image ? (
-              <figure>
-                <Image src={unit07.image} alt={`${unit07.layer} — ${unit07.name}`}
-                  width={1508} height={1043} priority unoptimized className="block h-auto w-full" />
-                <figcaption className="mt-2 text-xs text-graphite">设计效果图</figcaption>
-              </figure>
-            ) : null}
-            <div>
-              <h2 className="text-3xl leading-tight sm:text-4xl md:text-5xl">{unit07.layer} — {unit07.name}</h2>
-              {unit07.subtitle ? <p className="mt-3 text-base text-graphite">{unit07.subtitle}</p> : null}
-              <p className="mt-6 whitespace-pre-line text-sm leading-7 text-graphite md:text-base">{unit07.description}</p>
-              <ul className="mt-5 space-y-2 text-sm leading-7 text-graphite md:text-base">
-                {unit07.details.map((detail) => <li key={detail}>{detail}</li>)}
-              </ul>
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <section id="unit-01" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-6 sm:px-5 md:px-8 md:py-10">
         <div className="mb-5 flex items-center justify-between border-t border-ink/15 pt-5">
@@ -377,6 +351,32 @@ export default async function ObjectsPage() {
           </div>
         </div>
       </section>
+
+      {unit07 ? (
+        <section id="unit-07" className="scroll-mt-28 mx-auto max-w-[1200px] px-4 py-8 sm:px-5 md:px-8 md:py-14">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-5">
+            <p className="font-mono text-xs text-warm">07 / 食品设计</p>
+            <p className="bg-[#f9cd35] px-2 py-1 text-xs text-ink">{unit07.availability}</p>
+          </div>
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-10">
+            {unit07.image ? (
+              <figure>
+                <Image src={unit07.image} alt={`${unit07.layer} — ${unit07.name}`}
+                  width={1508} height={1043} unoptimized className="block h-auto w-full" />
+                <figcaption className="mt-2 text-xs text-graphite">设计效果图</figcaption>
+              </figure>
+            ) : null}
+            <div>
+              <h2 className="text-3xl leading-tight sm:text-4xl md:text-5xl">{unit07.layer} — {unit07.name}</h2>
+              {unit07.subtitle ? <p className="mt-3 text-base text-graphite">{unit07.subtitle}</p> : null}
+              <p className="mt-6 whitespace-pre-line text-sm leading-7 text-graphite md:text-base">{unit07.description}</p>
+              <ul className="mt-5 space-y-2 text-sm leading-7 text-graphite md:text-base">
+                {unit07.details.map((detail) => <li key={detail}>{detail}</li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <RevealOnView className="mx-auto max-w-[1200px] px-4 pb-8 pt-8 sm:px-5 md:px-8 md:pb-12 md:pt-14">
         <div className="mb-5 flex items-end justify-between gap-4 border-t border-ink/15 pt-6 sm:mb-6">

@@ -77,7 +77,21 @@ export default async function CoffeePage() {
 
   const coffee = products.filter((product) => product.category === "COFFEE" || product.category === "POUR_OVER" || product.category === "SANDWICH");
   const food = products.filter((product) => product.category === "FOOD");
+  const unit07 = food.find((product) => product.slug === "unit-07-floral-cookie");
+  const otherFood = food.filter((product) => product !== unit07);
   const stock = await loadStockMap();
+
+  function renderFood(product: (typeof food)[number], priority = false) {
+    const remainingStock = stock.map.get(product.slug);
+    return (
+      <div key={product.slug} className="grid gap-5">
+        <ProductCard product={product} remainingStock={remainingStock} priority={priority} />
+        {product.available ? (
+          <AddToCartButton product={product} remainingStock={remainingStock} deliveryDate={stock.deliveryDate} />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <main className="bg-paper text-ink">
@@ -95,12 +109,17 @@ export default async function CoffeePage() {
           </div>
         </section>
       ) : null}
+      {unit07 ? (
+        <section aria-label={unit07.name} className="mx-auto grid max-w-7xl gap-6 px-4 pb-10 md:grid-cols-2 md:px-8 md:pb-14">
+          {renderFood(unit07, true)}
+        </section>
+      ) : null}
       <section className="mx-auto grid max-w-7xl gap-6 px-4 pb-10 md:grid-cols-2 md:px-8 md:pb-14">
         {coffee.map((product, index) => (
           <div key={product.slug} className="grid gap-5">
             <ProductCard
               product={product}
-              priority={index === 0}
+              priority={!unit07 && index === 0}
               remainingStock={stock.map.get(product.slug)}
             />
             <AddToCartButton
@@ -111,17 +130,10 @@ export default async function CoffeePage() {
           </div>
         ))}
       </section>
-      {food.length > 0 ? (
+      {otherFood.length > 0 ? (
         <section aria-label="食品" className="mx-auto max-w-7xl px-4 pb-10 md:px-8 md:pb-14">
           <div className="grid gap-6 md:grid-cols-2">
-            {food.map((product) => (
-              <div key={product.slug} className="grid gap-5">
-                <ProductCard product={product} remainingStock={stock.map.get(product.slug)} />
-                {product.available ? (
-                  <AddToCartButton product={product} remainingStock={stock.map.get(product.slug)} deliveryDate={stock.deliveryDate} />
-                ) : null}
-              </div>
-            ))}
+            {otherFood.map((product) => renderFood(product))}
           </div>
         </section>
       ) : null}
