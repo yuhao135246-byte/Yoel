@@ -39,7 +39,7 @@ test("one add even when clicked twice, and checkout gets the paired price", asyn
   await page.goto(`${target}/cart`);
   await page.getByRole("button", { name: "去结算" }).click();
   await expect(page.getByRole("heading", { name: "加 ¥3，搭一片花卉曲奇" })).toBeVisible();
-  await page.getByLabel("口味", { exact: true }).selectOption("matcha");
+  await page.getByRole("region", { name: "加 ¥3，搭一片花卉曲奇" }).getByRole("combobox").selectOption("matcha");
   await page.getByRole("button", { name: "加购并继续结算" }).evaluate((button) => {
     const target = button as HTMLButtonElement;
     target.click();
