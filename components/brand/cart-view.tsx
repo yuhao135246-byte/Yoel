@@ -1,15 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   calculateDeliveryFee,
   calculateOrderTotal,
-  calculateSubtotal
+  COOKIE_FLAVOR_KEY, COOKIE_PROMPT_KEY, COOKIE_SLUG, quoteCart
 } from "@/lib/order-pricing";
 import { notifyCartChanged } from "@/components/brand/floating-cart-button";
-import { products } from "@/lib/data";
+import { products, type Product } from "@/lib/data";
+import { LinePrice } from "@/components/brand/line-price";
 
 type CartItem = {
   slug: string;
@@ -25,7 +26,12 @@ type CartItem = {
   }[];
 };
 
-export function CartView() {
+export function CartView({ catalog }: { catalog: Product[] }) {
+  const router = useRouter();
+  const continuing = useRef(false);
+  const offerHeading = useRef<HTMLHeadingElement>(null);
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [flavor, setFlavor] = useState("");
   const [items, setItems] = useState<CartItem[]>([]);
   const [remainingStockMap, setRemainingStockMap] = useState<Record<string, number>>({});
   const [stockError, setStockError] = useState("");
@@ -75,6 +81,7 @@ export function CartView() {
     setItems(nextItems);
     window.localStorage.setItem("cadence-cart", JSON.stringify(nextItems));
     notifyCartChanged();
+    if (!nextItems.length) window.sessionStorage.removeItem(COOKIE_PROMPT_KEY);
   }
 
   function decreaseQuantity(indexToChange: number) {
@@ -104,7 +111,8 @@ export function CartView() {
 
     const remaining = remainingStockMap[current.slug];
 
-    if (current && Number.isFinite(remaining) && current.quantity + 1 > remaining) {
+    const sameProductQuantity = items.reduce((sum, item) => item.slug === current.slug ? sum + item.quantity : sum, 0);
+    if (Number.isFinite(remaining) && sameProductQuantity + 1 > remaining) {
       setStockError(`库存不足\n当前剩余：${remaining}`);
       return;
     }
@@ -126,13 +134,45 @@ export function CartView() {
     persistItems(items.filter((_, index) => index !== indexToRemove));
   }
 
-  const subtotal = useMemo(
-    () => calculateSubtotal(items),
-    [items]
-  );
+  const { lines, subtotalCents, remainingOffers } = useMemo(() => quoteCart(items, catalog), [items, catalog]);
+  const subtotal = subtotalCents / 100;
   const deliveryFee = useMemo(() => calculateDeliveryFee(subtotal), [subtotal]);
   const total = useMemo(() => calculateOrderTotal(subtotal), [subtotal]);
   const productBySlug = useMemo(() => new Map(products.map((product) => [product.slug, product])), []);
+  const cookie = catalog.find((product) => product.slug === COOKIE_SLUG);
+  const flavorGroup = cookie?.optionGroups?.find((group) => group.key === COOKIE_FLAVOR_KEY);
+  const cookieQuantity = items.filter((item) => item.slug === COOKIE_SLUG).reduce((sum, item) => sum + item.quantity, 0);
+  const cookieStock = remainingStockMap[COOKIE_SLUG];
+  const canAdd = !Number.isFinite(cookieStock) || cookieQuantity < cookieStock;
+
+  useEffect(() => {
+    if (offerOpen) offerHeading.current?.focus();
+  }, [offerOpen]);
+
+  function continueCheckout(addCookie: boolean) {
+    if (continuing.current) return;
+    if (addCookie) {
+      const option = flavorGroup?.options.find((entry) => entry.value === flavor);
+      if (!cookie || !flavorGroup || !option || !remainingOffers || !canAdd) return;
+      continuing.current = true;
+      const selection = { groupKey: flavorGroup.key, groupLabel: flavorGroup.label, value: option.value, label: option.label };
+      const index = items.findIndex((item) => item.slug === COOKIE_SLUG && item.selectedOptions?.some((entry) => entry.groupKey === selection.groupKey && entry.value === selection.value));
+      persistItems(index < 0
+        ? [...items, { slug: cookie.slug, name: cookie.name, image: cookie.image, price: cookie.price, quantity: 1, selectedOptions: [selection] }]
+        : items.map((item, i) => i === index ? { ...item, quantity: item.quantity + 1 } : item));
+    }
+    continuing.current = true;
+    router.push("/checkout");
+  }
+
+  function startCheckout() {
+    if (remainingOffers > 0 && flavorGroup?.options.length && canAdd && !window.sessionStorage.getItem(COOKIE_PROMPT_KEY)) {
+      window.sessionStorage.setItem(COOKIE_PROMPT_KEY, "1");
+      setOfferOpen(true);
+    } else {
+      continueCheckout(false);
+    }
+  }
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 md:px-8 md:py-12">
@@ -150,6 +190,7 @@ export function CartView() {
                   alt={item.name}
                   fill
                   sizes="112px"
+                  unoptimized={item.slug === COOKIE_SLUG}
                   className="object-cover"
                 />
               </div>
@@ -172,7 +213,6 @@ export function CartView() {
                     </p>
                   );
                 })}
-                <p className="mt-1 font-mono text-xs text-graphite">RMB {item.price} / 份</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -196,7 +236,7 @@ export function CartView() {
                   删除
                 </button>
               </div>
-              <span className="text-left font-mono md:text-right">RMB {item.price * item.quantity}</span>
+              <LinePrice pricing={lines[index]} quantity={item.quantity} />
             </div>
           ))
         )}
@@ -217,13 +257,32 @@ export function CartView() {
         </div>
       </div>
       <div className="mt-6 flex items-center justify-end">
-        <Link
-          href="/checkout"
+        <button
+          type="button"
+          disabled={!items.length || offerOpen}
+          onClick={startCheckout}
           className="w-full border border-ink bg-ink px-4 py-3 text-sm uppercase tracking-[0.18em] text-paper md:w-auto md:px-5 md:py-4"
         >
           去结算
-        </Link>
+        </button>
       </div>
+      {offerOpen ? (
+        <section className="mt-4 grid gap-3 border-t border-ink/15 py-4" aria-labelledby="cookie-offer-title">
+          <h2 id="cookie-offer-title" ref={offerHeading} tabIndex={-1} className="text-xl">加 ¥3，搭一片花卉曲奇</h2>
+          <p className="text-sm text-graphite">原价 ¥3.8，口味可选，花型随机。</p>
+          <label className="grid max-w-xs gap-2 text-sm">
+            口味
+            <select value={flavor} onChange={(event) => setFlavor(event.target.value)} className="min-h-11 border border-ink/20 bg-paper px-3">
+              <option value="">请选择口味</option>
+              {flavorGroup?.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" disabled={!flavor || !remainingOffers || !canAdd} onClick={() => continueCheckout(true)} className="min-h-11 bg-ink px-4 text-sm text-paper disabled:opacity-50">加购并继续结算</button>
+            <button type="button" onClick={() => continueCheckout(false)} className="min-h-11 border border-ink/20 px-4 text-sm">暂不需要，继续结算</button>
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }

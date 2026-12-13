@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { CUSTOMER_ORDER_COOKIE, hashCustomerOrderDevice, isCustomerOrderDevice } from "@/lib/customer-order-device";
 import { supabaseAdmin } from "@/lib/supabase";
 import { CustomerOrderTracking } from "@/components/brand/customer-order-tracking";
+import { SavedOrderLines } from "@/components/brand/line-price";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "我的订单", robots: { index: false, follow: false } };
@@ -24,7 +25,7 @@ export default async function MyOrdersPage() {
   const hasDevice = isCustomerOrderDevice(device);
   const result = hasDevice && supabaseAdmin
     ? await supabaseAdmin.from("orders")
-      .select("order_number, customer_order_date, delivery_date, delivery_slot, status, product_name, amount")
+      .select("order_number, customer_order_date, delivery_date, delivery_slot, status, product_name, amount, items")
       .eq("customer_device_hash", hashCustomerOrderDevice(device))
       .order("created_at", { ascending: false })
       .order("order_number", { ascending: false })
@@ -51,6 +52,7 @@ export default async function MyOrdersPage() {
                     <p className="text-sm text-graphite">{statusLabels[order.status] ?? "处理中"}</p>
                   </div>
                   <p className="break-words">{order.product_name}</p>
+                  {Array.isArray(order.items) ? <SavedOrderLines items={order.items} /> : null}
                   <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
                     <dt className="text-graphite">下单日</dt><dd>{order.customer_order_date ?? "未记录"}</dd>
                     <dt className="text-graphite">配送日</dt><dd>{order.delivery_date ?? "待安排"}{slot ? ` · ${slot}` : ""}</dd>

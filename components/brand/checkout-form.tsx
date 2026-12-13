@@ -13,9 +13,10 @@ import {
 import {
   calculateDeliveryFee,
   calculateOrderTotal,
-  calculateSubtotal
+  COOKIE_PROMPT_KEY, COOKIE_SLUG, quoteCart
 } from "@/lib/order-pricing";
-import { products } from "@/lib/data";
+import { products, type Product } from "@/lib/data";
+import { LinePrice } from "@/components/brand/line-price";
 
 type CartItem = {
   slug: string;
@@ -207,7 +208,7 @@ function saveCustomerHistoryEntry(entry: Partial<CustomerHistoryRecord>) {
   }
 }
 
-export function CheckoutForm() {
+export function CheckoutForm({ catalog }: { catalog: Product[] }) {
   const router = useRouter();
   const [items, setItems] = useState<CartItem[]>([]);
   const [name, setName] = useState("");
@@ -325,10 +326,8 @@ export function CheckoutForm() {
     }
   }
 
-  const subtotal = useMemo(
-    () => calculateSubtotal(items),
-    [items]
-  );
+  const { lines, subtotalCents } = useMemo(() => quoteCart(items, catalog), [items, catalog]);
+  const subtotal = subtotalCents / 100;
   const deliveryFee = useMemo(() => calculateDeliveryFee(subtotal), [subtotal]);
   const total = useMemo(() => calculateOrderTotal(subtotal), [subtotal]);
   const availableAreas = availability?.areas ?? [];
@@ -435,6 +434,7 @@ export function CheckoutForm() {
     });
 
     window.localStorage.removeItem("cadence-cart");
+    window.sessionStorage.removeItem(COOKIE_PROMPT_KEY);
     router.push(
       `/order-confirmation?orderNumber=${encodeURIComponent(result.orderNumber)}&deliveryDate=${encodeURIComponent(result.deliveryDate ?? deliveryDate)}&deliveryArea=${encodeURIComponent(result.deliveryArea ?? deliveryArea)}&deliverySlot=${encodeURIComponent(result.deliverySlot ?? selectedSlot)}&subtotal=${encodeURIComponent(String(result.subtotal ?? subtotal))}&deliveryFee=${encodeURIComponent(String(result.deliveryFee ?? deliveryFee))}&total=${encodeURIComponent(String(result.total ?? total))}`
     );
@@ -554,6 +554,7 @@ export function CheckoutForm() {
               <div className="relative h-14 w-14 overflow-hidden border border-ink/10 bg-bone">
                 <Image
                   src={item.image ?? productBySlug.get(item.slug)?.image ?? "/assets/Latte.png"}
+                  unoptimized={item.slug === COOKIE_SLUG}
                   alt={item.name}
                   fill
                   sizes="56px"
@@ -562,7 +563,7 @@ export function CheckoutForm() {
               </div>
               <div>
                 <p className="leading-6">{item.name} x {item.quantity}</p>
-                <p className="text-xs text-graphite">单价：￥{item.price}</p>
+                <LinePrice pricing={lines[index]} quantity={item.quantity} />
                 {item.selectedOptions?.map((option) => (
                   <p key={`${item.slug}-${index}-${option.groupKey}`} className="text-xs text-graphite">
                     {option.groupLabel}：{option.label}

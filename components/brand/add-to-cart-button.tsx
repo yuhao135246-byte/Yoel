@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { notifyCartChanged } from "@/components/brand/floating-cart-button";
 import type { Product } from "@/lib/data";
+import { COOKIE_SLUG } from "@/lib/order-pricing";
 
 type SelectedOption = {
   groupKey: string;
@@ -107,7 +108,9 @@ export function AddToCartButton({ product, remainingStock, deliveryDate }: AddTo
     );
 
     if (typeof remainingStock === "number") {
-      const nextQuantity = (existing?.quantity ?? 0) + 1;
+      const nextQuantity = (product.slug === COOKIE_SLUG
+        ? items.reduce((sum, item) => item.slug === COOKIE_SLUG ? sum + item.quantity : sum, 0)
+        : existing?.quantity ?? 0) + 1;
       if (nextQuantity > remainingStock) {
         window.alert(`库存不足\n当前剩余：${remainingStock}`);
         return;

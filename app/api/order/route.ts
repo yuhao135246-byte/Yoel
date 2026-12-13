@@ -24,7 +24,7 @@ import {
 import {
   calculateDeliveryFee,
   calculateOrderTotal,
-  calculateSubtotal
+  quoteCart, type LinePricing
 } from "@/lib/order-pricing";
 import {
   ensureInventoryForNextDays,
@@ -33,6 +33,7 @@ import {
   reserveInventoryForOrder
 } from "@/lib/inventory";
 import { products } from "@/lib/data";
+import { getActiveCatalogProducts } from "@/lib/product-catalog";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ type ApiOrderItem = {
   image?: string;
   price: number;
   quantity: number;
+  pricing?: LinePricing;
   variant?: {
     baseColor?: string;
   };
@@ -504,7 +506,7 @@ export async function POST(request: Request) {
         slug: item.slug ? toCanonicalProductId(String(item.slug)) : undefined,
         name: item.name,
         price: Number(item.price),
-        quantity: Math.max(1, Number(item.quantity)),
+        quantity: Number(item.quantity),
         variant:
           item.variant && typeof item.variant === "object"
             ? {
@@ -524,8 +526,6 @@ export async function POST(request: Request) {
           : undefined
       }))
     : [];
-  const productBySlug = new Map(products.map((product) => [product.slug, product]));
-
   console.log("Order received", {
     name,
     phone,
@@ -552,28 +552,28 @@ export async function POST(request: Request) {
     });
   }
 
+  const catalog = await getActiveCatalogProducts().catch(() => null);
+  if (!catalog) return Response.json({ error: "商品目录暂时无法加载，请稍后重试。" }, { status: 503 });
+  const catalogBySlug = new Map(catalog.map((product) => [product.slug, product]));
+
   for (const item of items) {
-    if (!item.slug) {
-      continue;
+    const product = item.slug ? catalogBySlug.get(item.slug)
+      ?? getLegacyProductIds(item.slug).map((slug) => catalogBySlug.get(slug)).find(Boolean) : undefined;
+    if (!product || product.available === false || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 999) {
+      return Response.json({ error: "商品不可售或数量无效，请检查购物车。" }, { status: 400 });
     }
-
-    const product = productBySlug.get(item.slug);
-    const requiredGroups = (product?.optionGroups ?? []).filter((group) => group.required !== false);
-    const selectedOptions = item.selectedOptions ?? [];
-
-    for (const group of requiredGroups) {
-      const selected = selectedOptions.find((option) => option.groupKey === group.key);
-      const hasValidOption = Boolean(
-        selected &&
-          group.options.some((option) => option.value === selected.value)
-      );
-
-      if (!hasValidOption) {
-        return new Response(JSON.stringify({ error: `${item.name} 缺少必选项：${group.label}` }), {
-          status: 400
-        });
+    const selections: NonNullable<ApiOrderItem["selectedOptions"]> = [];
+    for (const group of product.optionGroups ?? []) {
+      const candidate = item.selectedOptions?.find((option) => option.groupKey === group.key);
+      const option = group.options.find((entry) => entry.value === candidate?.value);
+      if (!option && (candidate || group.required !== false)) {
+        return Response.json({ error: `${product.name} 请选择有效的${group.label}` }, { status: 400 });
       }
+      if (option) selections.push({ groupKey: group.key, groupLabel: group.label, value: option.value, label: option.label });
     }
+    item.name = product.name;
+    item.price = product.price;
+    item.selectedOptions = selections;
   }
 
   const booking = getBookingDateContext();
@@ -586,7 +586,9 @@ export async function POST(request: Request) {
     });
   }
 
-  const subtotal = calculateSubtotal(items);
+  const quote = quoteCart(items, catalog);
+  const pricedItems = items.map((item, index) => ({ ...item, pricing: quote.lines[index] }));
+  const subtotal = quote.subtotalCents / 100;
   const deliveryFee = calculateDeliveryFee(subtotal);
   const total = calculateOrderTotal(subtotal);
   const deliverySlot = getDeliverySlotForArea(deliveryArea);
@@ -720,7 +722,7 @@ export async function POST(request: Request) {
         amount: total,
         status: "PENDING",
         notes,
-        items,
+        items: pricedItems,
         created_at: getChinaNow().toISOString(),
         delivery_date: deliveryDate,
         delivery_area: deliveryArea,
@@ -848,7 +850,7 @@ export async function POST(request: Request) {
         phone,
         address,
         notes,
-        items,
+        items: pricedItems,
         deliveryDate,
         deliveryArea,
         deliverySlot,

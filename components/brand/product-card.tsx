@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Product } from "@/lib/data";
+import { COOKIE_SLUG } from "@/lib/order-pricing";
 
 type ProductCardProps = {
   product: Product;
@@ -98,6 +99,7 @@ export function ProductCard({ product, priority = false, remainingStock }: Produ
             width={1200}
             height={900}
             priority={priority}
+            unoptimized={product.slug === COOKIE_SLUG}
             className="aspect-[16/10] w-full object-cover md:aspect-[4/3]"
           />
         </Link>

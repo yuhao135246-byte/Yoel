@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { COOKIE_SLUG, quoteCart, calculateOrderTotal } from "../lib/order-pricing";
+
+const catalog = [
+  { slug: "long-black", price: 16, available: true },
+  { slug: "fruit-lemon-tea", price: 16 },
+  { slug: "sweet-pepper-chicken-wrap", price: 22 },
+  { slug: COOKIE_SLUG, price: 3.8, available: true }
+];
+const coffee = { slug: "long-black", price: 1, quantity: 1 };
+const cookie = (value: string, quantity = 1) => ({
+  slug: COOKIE_SLUG, price: 0, quantity, selectedOptions: [{ groupKey: "flavor", value }]
+});
+
+test("one cup pairs one cookie even when cookies were added first", () => {
+  for (const items of [[coffee, cookie("original", 2)], [cookie("original", 2), coffee]]) {
+    const quote = quoteCart(items, catalog);
+    assert.equal(quote.subtotalCents, 2280);
+    assert.equal(calculateOrderTotal(quote.subtotalCents / 100), 24.8);
+    assert.deepEqual(quote.lines[items.indexOf(coffee) === 0 ? 1 : 0], {
+      listUnitCents: 380, pairedQuantity: 1, pairedUnitCents: 300, discountCents: 80, paidCents: 680
+    });
+  }
+});
+
+test("allocates across flavors in fixed priority, independent of cart order", () => {
+  const items = [cookie("chocolate"), cookie("matcha"), cookie("original"), { ...coffee, quantity: 2 }];
+  const quote = quoteCart(items, catalog);
+  assert.deepEqual(quote.lines.map((line) => line.pairedQuantity), [0, 1, 1, 0]);
+  assert.equal(quote.subtotalCents, 4180);
+  assert.equal(quote.remainingOffers, 0);
+});
+
+test("recomputes after quantity changes or removing coffee; other categories do not qualify", () => {
+  assert.equal(quoteCart([coffee], catalog).remainingOffers, 1);
+  assert.equal(quoteCart([{ ...coffee, quantity: 3 }, cookie("matcha")], catalog).remainingOffers, 2);
+  const quote = quoteCart([cookie("matcha", 2), ...catalog.slice(1, 3).map((p) => ({ ...p, quantity: 3 }))], catalog);
+  assert.equal(quote.remainingOffers, 0);
+  assert.equal(quote.lines[0].paidCents, 760);
+  assert.equal(quote.lines[0].discountCents, 0);
+});
+
+test("does not offer an unavailable or repriced cookie", () => {
+  for (const override of [{ available: false }, { price: 4 }]) {
+    const products = catalog.map((p) => p.slug === COOKIE_SLUG ? { ...p, ...override } : p);
+    const quote = quoteCart([coffee, cookie("original")], products);
+    assert.equal(quote.remainingOffers, 0);
+    assert.equal(quote.lines[1].discountCents, 0);
+  }
+});

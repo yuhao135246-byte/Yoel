@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { products } from "@/lib/data";
+import type { LinePricing } from "@/lib/order-pricing";
 
 const host = process.env.SMTP_HOST;
 const port = Number(process.env.SMTP_PORT ?? "587");
@@ -58,6 +59,7 @@ export async function sendOrderNotification(details: {
     name: string;
     quantity: number;
     price: number;
+    pricing?: LinePricing;
     selectedOptions?: {
       groupKey: string;
       groupLabel: string;
@@ -99,7 +101,8 @@ export async function sendOrderNotification(details: {
             })
             .join("")
         : "";
-      return `<li>${item.name} x ${item.quantity}${optionLines}${includedLines}<br/>RMB ${item.price * item.quantity}</li>`;
+      const paid = item.pricing ? (item.pricing.paidCents / 100).toFixed(2) : item.price * item.quantity;
+      return `<li>${item.name} x ${item.quantity}${optionLines}${includedLines}<br/>RMB ${paid}</li>`;
     })
     .join("");
 
@@ -144,7 +147,8 @@ export async function sendOrderNotification(details: {
           : "";
         const line = `${item.name} x ${item.quantity}`;
         const detail = [optionText, includedText].filter((entry) => entry.length > 0).join("，");
-        return detail ? `${line}（${detail}） - RMB ${item.price * item.quantity}` : `${line} - RMB ${item.price * item.quantity}`;
+        const paid = item.pricing ? (item.pricing.paidCents / 100).toFixed(2) : item.price * item.quantity;
+        return detail ? `${line}（${detail}） - RMB ${paid}` : `${line} - RMB ${paid}`;
       })
       .join("; ")}`,
     html

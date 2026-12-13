@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { PaymentActions } from "@/components/brand/payment-actions";
+import { SavedOrderLines } from "@/components/brand/line-price";
+import { cookies } from "next/headers";
+import { CUSTOMER_ORDER_COOKIE, hashCustomerOrderDevice, isCustomerOrderDevice } from "@/lib/customer-order-device";
+import { supabaseAdmin } from "@/lib/supabase";
 
 export default async function OrderConfirmationPage({
   searchParams
@@ -15,12 +19,17 @@ export default async function OrderConfirmationPage({
   }>;
 }) {
   const params = await searchParams;
+  const device = (await cookies()).get(CUSTOMER_ORDER_COOKIE)?.value;
+  const saved = isCustomerOrderDevice(device) && supabaseAdmin && params.orderNumber
+    ? (await supabaseAdmin.from("orders").select("subtotal, delivery_fee, amount, items")
+      .eq("order_number", params.orderNumber).eq("customer_device_hash", hashCustomerOrderDevice(device)).maybeSingle()).data
+    : null;
   const deliveryDate = params.deliveryDate;
   const deliveryArea = params.deliveryArea;
   const deliverySlot = params.deliverySlot;
-  const subtotal = Number(params.subtotal ?? "0");
-  const deliveryFee = Number(params.deliveryFee ?? "0");
-  const total = Number(params.total ?? "0");
+  const subtotal = Number(saved?.subtotal ?? params.subtotal ?? "0");
+  const deliveryFee = Number(saved?.delivery_fee ?? params.deliveryFee ?? "0");
+  const total = Number(saved?.amount ?? params.total ?? "0");
   const hasPricing = Number.isFinite(total) && total > 0;
   const amountDue = hasPricing ? total : 0;
 
@@ -57,6 +66,7 @@ export default async function OrderConfirmationPage({
           </div>
 
           <PaymentActions orderNumber={params.orderNumber} />
+          {Array.isArray(saved?.items) ? <SavedOrderLines items={saved.items} /> : null}
         </div>
 
         {hasPricing ? (

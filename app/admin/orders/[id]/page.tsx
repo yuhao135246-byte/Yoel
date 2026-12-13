@@ -4,6 +4,8 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { products } from "@/lib/data";
+import { LinePrice } from "@/components/brand/line-price";
+import type { LinePricing } from "@/lib/order-pricing";
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING: "待付款",
@@ -25,6 +27,7 @@ type OrderItemView = {
   name: string;
   quantity: number;
   selectedOptions: SelectedOption[];
+  pricing?: LinePricing;
 };
 
 function formatDate(value: string | Date) {
@@ -87,6 +90,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       slug: String(item?.slug ?? ""),
         name: String(item?.name ?? ""),
         quantity: Number(item?.quantity ?? 1),
+        pricing: item?.pricing,
         selectedOptions: Array.isArray(item?.selectedOptions)
           ? item.selectedOptions
               .map((option: SelectedOption) => ({
@@ -143,6 +147,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                             {option.groupLabel}：{option.label}
                           </p>
                         ))}
+                        {item.pricing ? <LinePrice pricing={item.pricing} quantity={item.quantity} /> : null}
                         {(productBySlug.get(item.slug)?.inventoryItems ?? []).map((included, includedIndex) => {
                           const includedProduct = productBySlug.get(included.slug);
                           if (!includedProduct) {

@@ -9,7 +9,7 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure"
   },
-  webServer: {
+  webServer: process.env.COOKIE_OFFER_TEST_URL ? undefined : {
     command: "npm run dev",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: true,
@@ -18,7 +18,7 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-chrome",
-      use: { ...devices["Pixel 5"] }
+      use: { ...devices["Pixel 5"], channel: process.env.PLAYWRIGHT_CHANNEL }
     }
   ]
 });
