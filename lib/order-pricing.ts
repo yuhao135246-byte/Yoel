@@ -1,7 +1,10 @@
+import type { ProductOptionGroup } from "./data";
+
 export const DELIVERY_FEE = 2;
 export const COOKIE_SLUG = "unit-07-floral-cookie";
 export const COOKIE_LIST_CENTS = 380;
 export const COOKIE_PAIR_CENTS = 300;
+export const COOKIE_PAIR_SAVING_CENTS = COOKIE_LIST_CENTS - COOKIE_PAIR_CENTS;
 export const COOKIE_FLAVOR_KEY = "flavor";
 export const COOKIE_PROMPT_KEY = "cadence-cookie-offer-dismissed";
 
@@ -10,7 +13,7 @@ const eligibleCoffee = new Set([
   "tanat-ombligon", "tanat-peach", "tanat-sidra", "bourbon", "guatemalasan01",
   "kenya-kangocho-iced-pour-over", "the-naughty-dog-special-edition-cold-batch-brew"
 ]);
-const flavorOrder = ["original", "matcha", "chocolate"];
+const flavorOrder = ["original", "matcha", "chocolate", "coffee", "cranberry-almond"];
 
 type PricedItem = {
   price: number;
@@ -22,7 +25,16 @@ type CartPriceItem = PricedItem & {
   selectedOptions?: { groupKey: string; value: string }[];
 };
 
-export type PriceProduct = { slug: string; price: number; available?: boolean };
+export type PriceProduct = { slug: string; price: number; available?: boolean; optionGroups?: ProductOptionGroup[] };
+
+export function getUnitPriceCents(product: PriceProduct, selectedOptions: CartPriceItem["selectedOptions"] = []) {
+  const base = Math.round(product.price * 100);
+  if (product.slug !== COOKIE_SLUG) return base;
+  const flavor = selectedOptions.find((option) => option.groupKey === COOKIE_FLAVOR_KEY)?.value;
+  const delta = product.optionGroups?.find((group) => group.key === COOKIE_FLAVOR_KEY)
+    ?.options.find((option) => option.value === flavor)?.priceDeltaCents;
+  return base + (typeof delta === "number" && Number.isSafeInteger(delta) && delta >= 0 ? delta : 0);
+}
 
 export type LinePricing = {
   listUnitCents: number;
@@ -63,13 +75,14 @@ export function quoteCart(items: CartPriceItem[], products: PriceProduct[]) {
   }
 
   const lines: LinePricing[] = items.map((item, index) => {
-    const listUnitCents = Math.round((productFor(item.slug)?.price ?? item.price) * 100);
+    const product = productFor(item.slug);
+    const listUnitCents = product ? getUnitPriceCents(product, item.selectedOptions) : Math.round(item.price * 100);
     const pairedQuantity = paired.get(index) ?? 0;
-    const discountCents = pairedQuantity * (listUnitCents - COOKIE_PAIR_CENTS);
+    const discountCents = pairedQuantity * COOKIE_PAIR_SAVING_CENTS;
     return {
       listUnitCents,
       pairedQuantity,
-      pairedUnitCents: pairedQuantity ? COOKIE_PAIR_CENTS : listUnitCents,
+      pairedUnitCents: pairedQuantity ? listUnitCents - COOKIE_PAIR_SAVING_CENTS : listUnitCents,
       discountCents,
       paidCents: listUnitCents * count(item.quantity) - discountCents
     };

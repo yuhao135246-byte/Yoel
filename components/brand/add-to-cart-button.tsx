@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { notifyCartChanged } from "@/components/brand/floating-cart-button";
 import type { Product } from "@/lib/data";
-import { COOKIE_SLUG } from "@/lib/order-pricing";
+import { COOKIE_SLUG, getUnitPriceCents, formatCents } from "@/lib/order-pricing";
 
 type SelectedOption = {
   groupKey: string;
@@ -124,7 +124,7 @@ export function AddToCartButton({ product, remainingStock, deliveryDate }: AddTo
         slug: product.slug,
         name: product.name,
         image: selectedImage,
-        price: product.price,
+        price: getUnitPriceCents(product, selectedOptions) / 100,
         quantity: 1,
         selectedOptions: selectedOptions.length > 0 ? selectedOptions : undefined
       });
@@ -189,7 +189,7 @@ export function AddToCartButton({ product, remainingStock, deliveryDate }: AddTo
             <option value="">请选择</option>
             {group.options.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {option.label}{product.slug === COOKIE_SLUG ? ` · ${formatCents(getUnitPriceCents(product, [{ groupKey: group.key, value: option.value }]))}` : ""}
               </option>
             ))}
           </select>

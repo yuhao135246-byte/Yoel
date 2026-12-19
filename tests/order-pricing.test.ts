@@ -49,3 +49,18 @@ test("does not offer an unavailable or repriced cookie", () => {
     assert.equal(quote.lines[1].discountCents, 0);
   }
 });
+
+test("premium cranberry almond retains its 50-cent surcharge before and after pairing", () => {
+  const products = catalog.map((product) => product.slug === COOKIE_SLUG
+    ? { ...product, optionGroups: [{ key: "flavor", label: "口味", options: [
+      { value: "coffee", label: "咖啡味" },
+      { value: "cranberry-almond", label: "蔓越莓杏仁", priceDeltaCents: 50 }
+    ] }] } : product);
+  const premium = cookie("cranberry-almond", 2);
+  assert.equal(quoteCart([premium], products).subtotalCents, 860);
+  const quote = quoteCart([premium, coffee], products);
+  assert.deepEqual(quote.lines[0], { listUnitCents: 430, pairedQuantity: 1, pairedUnitCents: 350, discountCents: 80, paidCents: 780 });
+  assert.equal(quoteCart([cookie("coffee"), coffee], products).lines[0].paidCents, 300);
+  assert.equal(quoteCart([premium, cookie("coffee"), coffee], products).lines[0].pairedQuantity, 0);
+  assert.equal(quoteCart([premium, cookie("coffee"), coffee], products).lines[1].pairedQuantity, 1);
+});

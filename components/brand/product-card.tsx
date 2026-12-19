@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Product } from "@/lib/data";
-import { COOKIE_SLUG } from "@/lib/order-pricing";
+import { COOKIE_SLUG, getUnitPriceCents, formatCents } from "@/lib/order-pricing";
 
 type ProductCardProps = {
   product: Product;
@@ -17,7 +17,6 @@ export function ProductCard({ product, priority = false, remainingStock }: Produ
   const comingSoon = isFood && product.available === false && product.availability === "即将推出";
   const title = isFood && product.layer ? `${product.layer} — ${product.name}` : product.name;
   const currency = product.currency ?? "RMB";
-  const priceLabel = /^[¥$€£]$/.test(currency) ? `${currency}${product.price}` : `${currency} ${product.price}`;
   const stockLabel =
     typeof remainingStock === "number"
       ? remainingStock <= 0
@@ -33,6 +32,9 @@ export function ProductCard({ product, priority = false, remainingStock }: Produ
   );
 
   const [selectedValues, setSelectedValues] = useState<Record<string, string>>(initialOptionValues);
+  const priceLabel = isFood && product.slug === COOKIE_SLUG
+    ? formatCents(getUnitPriceCents(product, Object.entries(selectedValues).map(([groupKey, value]) => ({ groupKey, value }))))
+    : /^[¥$€£]$/.test(currency) ? `${currency}${product.price}` : `${currency} ${product.price}`;
 
   useEffect(() => {
     const listener = (event: Event) => {

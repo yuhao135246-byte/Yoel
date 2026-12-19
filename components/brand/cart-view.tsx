@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   calculateDeliveryFee,
   calculateOrderTotal,
-  COOKIE_FLAVOR_KEY, COOKIE_PROMPT_KEY, COOKIE_SLUG, quoteCart
+  COOKIE_FLAVOR_KEY, COOKIE_PROMPT_KEY, COOKIE_SLUG, COOKIE_PAIR_SAVING_CENTS, getUnitPriceCents, formatCents, quoteCart
 } from "@/lib/order-pricing";
 import { notifyCartChanged } from "@/components/brand/floating-cart-button";
 import { products, type Product } from "@/lib/data";
@@ -141,6 +141,8 @@ export function CartView({ catalog }: { catalog: Product[] }) {
   const productBySlug = useMemo(() => new Map(products.map((product) => [product.slug, product])), []);
   const cookie = catalog.find((product) => product.slug === COOKIE_SLUG);
   const flavorGroup = cookie?.optionGroups?.find((group) => group.key === COOKIE_FLAVOR_KEY);
+  const selectedListCents = cookie ? getUnitPriceCents(cookie, [{ groupKey: COOKIE_FLAVOR_KEY, value: flavor }]) : 380;
+  const selectedPairCents = selectedListCents - COOKIE_PAIR_SAVING_CENTS;
   const cookieQuantity = items.filter((item) => item.slug === COOKIE_SLUG).reduce((sum, item) => sum + item.quantity, 0);
   const cookieStock = remainingStockMap[COOKIE_SLUG];
   const canAdd = !Number.isFinite(cookieStock) || cookieQuantity < cookieStock;
@@ -158,7 +160,7 @@ export function CartView({ catalog }: { catalog: Product[] }) {
       const selection = { groupKey: flavorGroup.key, groupLabel: flavorGroup.label, value: option.value, label: option.label };
       const index = items.findIndex((item) => item.slug === COOKIE_SLUG && item.selectedOptions?.some((entry) => entry.groupKey === selection.groupKey && entry.value === selection.value));
       persistItems(index < 0
-        ? [...items, { slug: cookie.slug, name: cookie.name, image: cookie.image, price: cookie.price, quantity: 1, selectedOptions: [selection] }]
+        ? [...items, { slug: cookie.slug, name: cookie.name, image: cookie.image, price: selectedListCents / 100, quantity: 1, selectedOptions: [selection] }]
         : items.map((item, i) => i === index ? { ...item, quantity: item.quantity + 1 } : item));
     }
     continuing.current = true;
@@ -268,13 +270,13 @@ export function CartView({ catalog }: { catalog: Product[] }) {
       </div>
       {offerOpen ? (
         <section className="mt-4 grid gap-3 border-t border-ink/15 py-4" aria-labelledby="cookie-offer-title">
-          <h2 id="cookie-offer-title" ref={offerHeading} tabIndex={-1} className="text-xl">加 ¥3，搭一片花卉曲奇</h2>
-          <p className="text-sm text-graphite">原价 ¥3.8，口味可选，花型随机。</p>
+          <h2 id="cookie-offer-title" ref={offerHeading} tabIndex={-1} className="text-xl">加 {selectedPairCents === 300 ? "¥3" : formatCents(selectedPairCents)}，搭一片花卉曲奇</h2>
+          <p className="text-sm text-graphite">原价 {formatCents(selectedListCents)}，口味可选，花型随机。</p>
           <label className="grid max-w-xs gap-2 text-sm">
             口味
             <select value={flavor} onChange={(event) => setFlavor(event.target.value)} className="min-h-11 border border-ink/20 bg-paper px-3">
               <option value="">请选择口味</option>
-              {flavorGroup?.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {cookie && flavorGroup?.options.map((option) => <option key={option.value} value={option.value}>{option.label} · {formatCents(getUnitPriceCents(cookie, [{ groupKey: COOKIE_FLAVOR_KEY, value: option.value }]) - COOKIE_PAIR_SAVING_CENTS)}</option>)}
             </select>
           </label>
           <div className="flex flex-wrap gap-3">

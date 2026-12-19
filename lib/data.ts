@@ -8,6 +8,7 @@ export type ProductInventoryItem = {
 export type ProductOption = {
   value: string;
   label: string;
+  priceDeltaCents?: number;
   image?: string;
   inventoryItems?: ProductInventoryItem[];
 };

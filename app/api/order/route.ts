@@ -587,7 +587,11 @@ export async function POST(request: Request) {
   }
 
   const quote = quoteCart(items, catalog);
-  const pricedItems = items.map((item, index) => ({ ...item, pricing: quote.lines[index] }));
+  const pricedItems = items.map((item, index) => ({
+    ...item,
+    price: quote.lines[index].listUnitCents / 100,
+    pricing: quote.lines[index]
+  }));
   const subtotal = quote.subtotalCents / 100;
   const deliveryFee = calculateDeliveryFee(subtotal);
   const total = calculateOrderTotal(subtotal);
