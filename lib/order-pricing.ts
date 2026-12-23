@@ -11,7 +11,8 @@ export const COOKIE_PROMPT_KEY = "cadence-cookie-offer-dismissed";
 const eligibleCoffee = new Set([
   "latte", "cappuccino", "mocha", "long-black", "magic", "melbourne-flat-white",
   "tanat-ombligon", "tanat-peach", "tanat-sidra", "bourbon", "guatemalasan01",
-  "kenya-kangocho-iced-pour-over", "the-naughty-dog-special-edition-cold-batch-brew"
+  "kenya-kangocho-iced-pour-over", "ethiopia-bekele-honey-pour-over",
+  "the-naughty-dog-special-edition-cold-batch-brew"
 ]);
 const flavorOrder = ["original", "matcha", "chocolate", "coffee", "cranberry-almond"];
 

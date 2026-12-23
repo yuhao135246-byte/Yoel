@@ -64,3 +64,10 @@ test("premium cranberry almond retains its 50-cent surcharge before and after pa
   assert.equal(quoteCart([premium, cookie("coffee"), coffee], products).lines[0].pairedQuantity, 0);
   assert.equal(quoteCart([premium, cookie("coffee"), coffee], products).lines[1].pairedQuantity, 1);
 });
+
+test("Bekele Honey pour-over earns one cookie pairing per cup", () => {
+  const product = { slug: "ethiopia-bekele-honey-pour-over", price: 29, available: true };
+  const quote = quoteCart([{ ...product, quantity: 1 }, cookie("original", 2)], [...catalog, product]);
+  assert.equal(quote.subtotalCents, 3580);
+  assert.equal(quote.lines[1].pairedQuantity, 1);
+});
